@@ -67,7 +67,34 @@ class MemoryAccess extends Module {
   // addresses: `lane_strobe(i)` says whether lane i of that word is written, and `lane_data(i)`
   // is the byte that goes there. A lane that is not written may carry anything. A load writes no
   // lane, which is what makes its request a read (`riscv.MemReq`; bootcamp 2.8; handout §T1.4).
-  ?
+  when(io.load || io.store) {
+    io.misaligned := MuxLookup(size, false.B)(Seq(
+      1.U -> (offset(0, 0) =/= 0.U),
+      2.U -> (offset =/= 0.U)
+    ))
+  }.otherwise {
+    io.misaligned := false.B
+  }
+  lane_strobe := VecInit(Seq.fill(4)(false.B))
+  lane_data   := rs2_bytes
+  when(io.store) {
+    switch(size) {
+      is(0.U) {
+        lane_strobe(offset) := true.B
+        lane_data(offset)   := rs2_bytes(0)
+      }
+      is(1.U) {
+        lane_strobe(offset)        := true.B
+        lane_strobe(offset + 1.U)  := true.B
+        lane_data(offset)          := rs2_bytes(0)
+        lane_data(offset + 1.U)    := rs2_bytes(1)
+      }
+      is(2.U) {
+        lane_strobe := VecInit(Seq.fill(4)(true.B))
+        lane_data   := rs2_bytes
+      }
+    }
+  }
 
   val extend = Module(new riscv.LoadExtend)
   extend.io.funct3 := io.funct3
@@ -86,8 +113,13 @@ class MemoryAccess extends Module {
   // access to make; see the note on stray requests above this class. `access`, `done` and
   // `access_data` are as the header of this class describes them; `access_data` is taken before
   // any sign extension (`TrapRetire` in common/Sim.scala; bootcamp 5.4; handout §T1.4, §T1.5).
-  io.access         := ?
-  io.dmem.req.valid := ?
-  io.done           := ?
-  io.access_data    := ?
+  io.access         := io.enable && (io.store || io.load) && (!io.misaligned)
+  io.dmem.req.valid := io.access
+  io.done           := !(io.access) || io.dmem.resp.valid
+  val raw_data = Mux(io.store, io.store_data, Mux(io.load, read_bytes.asUInt, 0.U))
+  io.access_data := MuxLookup(size, 0.U)(Seq(
+    0.U -> raw_data(7, 0),
+    1.U -> raw_data(15, 0),
+    2.U -> raw_data(31, 0)
+  ))
 }
