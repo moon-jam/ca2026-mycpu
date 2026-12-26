@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "F14136037",
+ "email": "wu.messi.wu@gmail.com",
+ "head": "41a55de9e966ff6c3e139be16da4ad1191321fe5",
+ "base": "da22ecfcff67a457ae7913eed287f692b40955aa",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "software/programs/quiz-enc/routines.S"
+ ],
+ "change_sha256": "957f140b3802073a300c331f5d2d5f1140eda035ce2bb9b5fbc573786e04a82c",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 47,
+   "exercise": null,
+   "quote": "    slli    a2, a2, 12",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "In quiz_mk_u, slli a2, a2, 12 reads a2 (imm20) and writes back to a2; since a2 is caller-saved, it can be modified freely while s0-s11 and sp stay preserved and the result returns in a0."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 45,
+   "exercise": null,
+   "quote": "    andi    a1, a1, 0x1f",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "In quiz_mk_u, andi a1, a1, 0x1f masks rd in a1 to 5 bits so high bits cannot overflow into the imm20 field after slli a1, a1, 7. Without it, one call executes one fewer instruction and costs 1 fewer cycle on this single-cycle core (assuming the caller already passes a valid 5-bit rd)."
+  }
+ ],
+ "answered_at": "2026-12-26T23:55:33+0800"
+}
