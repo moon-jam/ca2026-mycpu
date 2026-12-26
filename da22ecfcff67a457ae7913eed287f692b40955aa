@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "F14136037",
+ "email": "wu.messi.wu@gmail.com",
+ "head": "da22ecfcff67a457ae7913eed287f692b40955aa",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "37115d13f57863959d35a4b9a874bfe8b0c956e45bf61dca90b21773ee0b883b",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 204,
+   "exercise": "1.10",
+   "quote": "      r.mem.bits.data  := memory.io.access_data",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "memory.io.access_data gives only the 1, 2, or 4 bytes actually transferred, aligned to bit 0 with upper bits zeroed out before sign extension. If we used memory.io.load_value instead, negative lb/lh loads would be sign-extended with 1s in the upper bits and stores would get invalid data."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 78,
+   "exercise": "1.4",
+   "quote": "    io.redirect.bits := 0.U",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line drives a default value of 0.U onto io.redirect.bits when no control transfer occurs so the wire is always initialized. Since io.redirect.valid is false in this branch, this 0.U is a don't-care; io.redirect.bits only matters in a cycle where a branch or jump is actually taken and aligned (io.redirect.valid is true). It is read by InstructionFetch's io.redirect.bits to compute next_pc for the next cycle."
+  }
+ ],
+ "answered_at": "2026-12-26T23:12:22+0800"
+}
