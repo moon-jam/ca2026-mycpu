@@ -41,6 +41,11 @@ quiz_mk_j:                      # a0 = rd, a1 = off (even, -1048576 to 1048574)
     .globl quiz_mk_u
     .type quiz_mk_u, @function
 quiz_mk_u:                      # a0 = opcode (lui 0x37, auipc 0x17), a1 = rd, a2 = imm20
-    li      a0, 0
+    andi    a0, a0, 0x7f
+    andi    a1, a1, 0x1f
+    slli    a1, a1, 7
+    slli    a2, a2, 12
+    or      a0, a0, a1
+    or      a0, a0, a2
     ret
     .size quiz_mk_u, .-quiz_mk_u
